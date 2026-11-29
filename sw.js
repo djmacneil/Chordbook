@@ -1,6 +1,6 @@
 /* sw.js — caches the app shell only. Song content lives in IndexedDB (see db.js), not here. */
 
-const CACHE_NAME = 'chordbook-shell-v4';
+const CACHE_NAME = 'chordbook-shell-v5';
 const SHELL_FILES = [
   './',
   './index.html',
