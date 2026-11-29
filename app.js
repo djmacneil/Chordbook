@@ -502,7 +502,8 @@
     // With a public proxy, reading never needs a login — but signing in to Dropbox
     // is still how the owner gets editing on a device (saves go direct to Dropbox,
     // never through the read-only proxy). So the card stays, worded as optional.
-    $('card-appkey').classList.toggle('hidden', proxyOn && connected);
+    // No need to ask for the App Key when config.js already provides one.
+    $('card-appkey').classList.toggle('hidden', (proxyOn && connected) || DropboxClient.hasDefaultAppKey());
 
     if (proxyOn) {
       $('dropbox-status').textContent = connected

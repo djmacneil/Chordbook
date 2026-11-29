@@ -15,7 +15,15 @@ const DropboxClient = (() => {
     verifier: 'cb_dbx_pkce_verifier',
   };
 
-  function getAppKey() { return localStorage.getItem(LS_KEYS.appKey) || ''; }
+  // A key saved in Settings on this device wins; otherwise use the deployment default.
+  function getAppKey() {
+    return localStorage.getItem(LS_KEYS.appKey)
+      || (window.CHORDBOOK_CONFIG && window.CHORDBOOK_CONFIG.defaultAppKey)
+      || '';
+  }
+  function hasDefaultAppKey() {
+    return !!(window.CHORDBOOK_CONFIG && window.CHORDBOOK_CONFIG.defaultAppKey);
+  }
   function setAppKey(k) { localStorage.setItem(LS_KEYS.appKey, k.trim()); }
 
   function redirectUri() {
@@ -269,7 +277,7 @@ const DropboxClient = (() => {
   }
 
   return {
-    getAppKey, setAppKey,
+    getAppKey, setAppKey, hasDefaultAppKey,
     beginAuth, handleRedirectIfPresent,
     isConnected, disconnect,
     listChordProFiles, downloadFile, uploadFile,

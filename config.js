@@ -6,4 +6,9 @@
 
 window.CHORDBOOK_CONFIG = {
   defaultProxyUrl: 'https://chordbook-proxy.donnie-macneil.workers.dev', // e.g. 'https://chordbook-proxy.yourname.workers.dev'
+
+  // Dropbox App Key (from the App Console → Settings). Not a secret — it only
+  // identifies the app; sign-in still needs your Dropbox password. Set here so
+  // "Sign in to edit" works on any device without pasting the key in Settings.
+  defaultAppKey: 'ofqstfh74j5wuk6',
 };
