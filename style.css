@@ -341,19 +341,28 @@ html, body {
 }
 
 .cp-line {
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* hanging indent marks the continuation of a wrapped line */
+  padding-left: 2ch;
+  text-indent: -2ch;
   break-inside: avoid;
 }
 .cp-line.empty { height: calc(1.2em * var(--song-scale)); }
 
+.cp-word {
+  display: inline-block;
+  max-width: 100%;
+  text-indent: 0;
+}
 .cp-seg {
   position: relative;
   display: inline-block;
-  white-space: pre;
+  white-space: pre-wrap;
 }
 .cp-chord {
   position: absolute;
-  top: calc(-1.35em * var(--song-scale));
+  top: -1.2em;
   left: 0;
   color: var(--amber);
   font-weight: 600;

@@ -50,6 +50,37 @@ const ChordPro = (() => {
     return { hasChords: found, segments, raw: line };
   }
 
+  const CHORD_CH = 0.92; // chord glyph width relative to lyric text (.cp-chord font-size)
+
+  // Regroup segments into words so lines can wrap between words, never inside one
+  // (a chord often lands mid-word: "re[G]member"). Returns an array of plain
+  // whitespace strings and words, where a word is an array of {chord, text}.
+  function groupWords(segments) {
+    const out = [];
+    let word = null;
+    const add = (chord, text) => {
+      if (!word) { word = []; out.push(word); }
+      word.push({ chord, text });
+    };
+    for (const seg of segments) {
+      let chord = seg.chord || null;
+      let text = seg.text;
+      if (chord && (text === '' || /^\s/.test(text))) {
+        // Chord over a gap: start a new word there, so it travels with what follows.
+        if (text !== '') word = null;
+        add(chord, text.slice(0, 1));
+        text = text.slice(1);
+        chord = null;
+      }
+      for (const part of text.split(/(\s+)/)) {
+        if (part === '') continue;
+        if (/^\s/.test(part)) { out.push(part); word = null; }
+        else { add(chord, part); chord = null; }
+      }
+    }
+    return out;
+  }
+
   const DIRECTIVE_RE = /^\s*\{\s*([a-zA-Z_#]+)\s*:?\s*(.*?)\s*\}\s*$/;
 
   // Parse full document into a block structure for rendering.
@@ -202,17 +233,32 @@ const ChordPro = (() => {
         if (!item.hasChords) {
           d.textContent = item.raw || '\u00A0';
         } else {
-          for (const seg of item.segments) {
-            const span = document.createElement('span');
-            span.className = 'cp-seg';
-            span.textContent = seg.text || '\u00A0';
-            if (seg.chord !== null && seg.chord !== undefined && seg.chord !== '') {
-              const chordSpan = document.createElement('span');
-              chordSpan.className = 'cp-chord';
-              chordSpan.textContent = transposeChordToken(seg.chord, steps, preferFlat);
-              span.appendChild(chordSpan);
+          for (const group of groupWords(item.segments)) {
+            if (typeof group === 'string') {
+              d.appendChild(document.createTextNode(group));
+              continue;
             }
-            d.appendChild(span);
+            const word = document.createElement('span');
+            word.className = 'cp-word';
+            let offset = 0; // characters into the word
+            let needed = 0; // width (in characters) required to contain its chords
+            for (const seg of group) {
+              const span = document.createElement('span');
+              span.className = 'cp-seg';
+              span.textContent = seg.text || '\u00A0';
+              if (seg.chord) {
+                const chord = transposeChordToken(seg.chord, steps, preferFlat);
+                const chordSpan = document.createElement('span');
+                chordSpan.className = 'cp-chord';
+                chordSpan.textContent = chord;
+                span.appendChild(chordSpan);
+                needed = Math.max(needed, offset + chord.length * CHORD_CH);
+              }
+              offset += seg.text.length || 1;
+              word.appendChild(span);
+            }
+            if (needed > offset) word.style.minWidth = `min(${needed.toFixed(2)}ch, 100%)`;
+            d.appendChild(word);
           }
         }
         parent.appendChild(d);
