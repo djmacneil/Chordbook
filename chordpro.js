@@ -207,7 +207,12 @@ const ChordPro = (() => {
     opts = opts || {};
     const steps = opts.transpose || 0;
     const preferFlat = !!opts.preferFlat;
-    container.innerHTML = '';
+    // Render into an inner body, not the scrolling container itself: two-column
+    // layout needs a box that can grow, or the columns run off to the right.
+    const scroller = container;
+    scroller.innerHTML = '';
+    container = document.createElement('div');
+    container.className = 'cp-body';
 
     const renderLineItem = (item, parent) => {
       if (item.type === 'blank') {
@@ -347,6 +352,7 @@ const ChordPro = (() => {
         }
       }
     }
+    if (container.childNodes.length) scroller.appendChild(container);
   }
 
   return { parse, render, extractMeta, transposeChordToken, transposeSource };

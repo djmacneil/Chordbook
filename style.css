@@ -303,9 +303,12 @@ html, body {
   font-family: var(--font-mono);
   font-size: calc(15px * var(--song-scale));
   line-height: 2.15;
-  column-gap: 32px;
 }
-.song-content.two-col { column-count: 2; }
+.cp-body { overflow-wrap: anywhere; }
+.song-content.two-col .cp-body { column-count: 2; column-gap: 32px; }
+@media (max-width: 699px) {
+  .song-content.two-col .cp-body { column-gap: 16px; }
+}
 
 .cp-title {
   font-family: var(--font-display);
